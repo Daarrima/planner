@@ -1,7 +1,8 @@
-const CACHE = 'simple-life-cache-v1';
+const CACHE = 'simple-life-cache-v2';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', e => {
+  self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
 });
 
