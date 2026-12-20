@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Simple Life">
 <link rel="manifest" href="manifest.json">
 <title>Simple Life — Планер</title>
+<script src="https://google.com" async defer></script>
 <style>
   :root {
     --bg: #F5F2EC;
@@ -17,7 +18,6 @@
     --text: #181818;
     --text-muted: #78746D;
     --accent: #E84C1E;
-    --accent-soft: rgba(232, 76, 30, 0.12);
     --green: #A3C940;
     --border: rgba(24, 24, 24, 0.08);
     --radius: 22px;
@@ -30,54 +30,37 @@
     --text: #F5F2EC;
     --text-muted: #8E8B84;
     --accent: #E84C1E;
-    --accent-soft: rgba(232, 76, 30, 0.2);
     --green: #B8DF52;
     --border: rgba(255, 255, 255, 0.08);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.4;
-    padding-bottom: 40px;
+    background: var(--bg); color: var(--text); line-height: 1.4; padding-bottom: 48px;
     transition: background 0.25s, color 0.25s;
   }
   .container { max-width: 960px; margin: 0 auto; padding: 14px 16px; }
-  
-  /* Header */
   .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
   .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; }
   .logo-dot { width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #FF8A5B); display: inline-block; }
-  .top-actions { display: flex; align-items: center; gap: 6px; }
+  .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .pill-btn {
     background: var(--surface); border: 1px solid var(--border); color: var(--text);
     padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 500; cursor: pointer;
   }
-  .pill-btn:active { opacity: 0.7; }
-
-  /* Tabs */
-  .tabs {
-    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px;
-    scrollbar-width: none;
-  }
+  .pill-btn.connected { border-color: var(--green); color: var(--text); font-weight: 600; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px; scrollbar-width: none; }
   .tabs::-webkit-scrollbar { display: none; }
   .tab {
     padding: 8px 15px; border-radius: 99px; font-size: 13px; font-weight: 600;
     background: transparent; color: var(--text-muted); border: none; cursor: pointer; white-space: nowrap;
   }
   .tab.active { background: var(--text); color: var(--bg); }
-
-  /* Cards & Layout */
-  .card {
-    background: var(--surface); border-radius: var(--radius); padding: 18px;
-    margin-bottom: 14px; border: 1px solid var(--border);
-  }
+  .card { background: var(--surface); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; border: 1px solid var(--border); }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  @media (max-width: 768px) { .grid-3 { grid-template-columns: 1fr; } }
+  @media (max-width: 768px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
 
-  /* Hero Today */
   .date-badge {
     display: inline-block; background: var(--text); color: var(--bg);
     font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 99px; margin-bottom: 8px;
@@ -89,33 +72,31 @@
     width: 100%; border: none; background: transparent; color: var(--text);
     font-size: 16px; font-weight: 600; padding: 4px 0; border-bottom: 1px dashed var(--border); outline: none;
   }
-
-  /* Progress Ring */
   .ring-wrap { display: flex; align-items: center; gap: 16px; }
   .ring {
     width: 82px; height: 82px; border-radius: 50%;
     background: conic-gradient(var(--accent) calc(var(--p, 0) * 1%), var(--surface-soft) 0);
     display: flex; align-items: center; justify-content: center; position: relative; flex-shrink: 0;
   }
-  .ring::after {
-    content: ""; width: 64px; height: 64px; border-radius: 50%; background: var(--surface); position: absolute;
-  }
+  .ring::after { content: ""; width: 64px; height: 64px; border-radius: 50%; background: var(--surface); position: absolute; }
   .ring-text { position: relative; z-index: 1; font-weight: 800; font-size: 18px; }
   .mini-stats { font-size: 12px; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px; min-width: 120px; }
   .mini-stat-row { display: flex; justify-content: space-between; }
 
-  /* Week Strip */
   .week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 16px; }
   .day-pill {
     background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-    padding: 8px 4px; text-align: center; cursor: pointer;
+    padding: 8px 4px; text-align: center; cursor: pointer; position: relative;
   }
   .day-pill.active { background: var(--text); color: var(--bg); }
+  .day-pill.is-today::after {
+    content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent);
+    position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
+  }
   .day-name { font-size: 11px; opacity: 0.7; display: block; }
   .day-num { font-size: 14px; font-weight: 700; margin-top: 2px; display: block; }
 
-  /* Section Header & Bar */
-  .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
   .sec-title { font-size: 17px; font-weight: 700; }
   .sec-pct { font-size: 16px; font-weight: 800; }
   .progress-bar { height: 5px; background: var(--surface-soft); border-radius: 99px; overflow: hidden; margin-bottom: 8px; }
@@ -123,7 +104,6 @@
   .progress-fill.green { background: var(--green); }
   .sec-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 12px; }
 
-  /* Task List */
   .task-item {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     padding: 9px 0; border-bottom: 1px solid var(--border);
@@ -152,43 +132,32 @@
     background: var(--text); color: var(--bg); border: none; border-radius: 12px;
     padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
   }
-
-  /* Finance Big Card */
-  .big-balance { font-size: 36px; font-weight: 800; letter-spacing: -1px; margin: 4px 0; }
+  .big-balance { font-size: 34px; font-weight: 800; letter-spacing: -1px; margin: 4px 0; }
   .fin-box { background: var(--surface-soft); padding: 12px; border-radius: var(--radius-sm); }
   .fin-box-label { font-size: 12px; color: var(--text-muted); }
   .fin-box-val { font-size: 17px; font-weight: 700; margin-top: 2px; }
   .stacked-bar { display: flex; height: 8px; border-radius: 99px; overflow: hidden; margin: 14px 0 10px; gap: 2px; }
   .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--text-muted); }
   .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; }
-
-  /* Year Heatmap */
   .heatmap { display: grid; grid-template-columns: repeat(26, 1fr); gap: 4px; margin: 14px 0; }
   .heat-cell { aspect-ratio: 1; border-radius: 50%; background: var(--surface-soft); }
   .heat-cell.l1 { background: rgba(163, 201, 64, 0.45); }
   .heat-cell.l2 { background: var(--green); }
   .heat-cell.today { background: var(--accent); }
-
-  .hidden { display: none !important; }
-  select.input-box { appearance: none; }
 </style>
 </head>
 <body>
 <div class="container">
-  <!-- Top Bar -->
   <div class="topbar">
     <div class="brand"><span class="logo-dot"></span> Simple Life</div>
     <div class="top-actions">
+      <button class="pill-btn" id="btn-google" onclick="handleGoogleAuth()">Google</button>
       <button class="pill-btn" onclick="clearExamples()" id="btn-clear-ex">Убрать примеры</button>
-      <button class="pill-btn" onclick="toggleTheme()" id="btn-theme">Тема</button>
+      <button class="pill-btn" onclick="toggleTheme()">Тема</button>
       <button class="pill-btn" onclick="exportBackup()">Копия</button>
     </div>
   </div>
-
-  <!-- Navigation -->
   <div class="tabs" id="nav-tabs"></div>
-
-  <!-- Main Content -->
   <div id="app-view"></div>
 </div>
 
@@ -213,148 +182,233 @@ const CAT_COLORS = {
   'Транспорт': '#9B51E0', 'Счета и подписки': '#56CCF2', 'Другое': '#8E8B84'
 };
 
-const defaultState = () => ({
-  theme: 'light',
-  activeTab: 'today',
-  selectedDay: 0,
-  hasExamples: true,
-  focus: 'Снять 3 рилса',
-  tasks: {
-    work: [
-      { id: 1, text: 'Смонтировать рилс', time: '', done: true, day: 0 },
-      { id: 2, text: 'Пост в Telegram', time: '', done: true, day: 0 },
-      { id: 3, text: 'Снять 3 рилса пачкой', time: '10:00', done: false, day: 0 },
-      { id: 4, text: 'Созвон по проекту', time: '12:30', done: false, day: 0 },
-      { id: 5, text: 'Ответить в Директ', time: '16:00', done: false, day: 0 }
-    ],
-    sport: [
-      { id: 11, text: 'Йога', time: '25 мин', done: true, day: 0 },
-      { id: 12, text: '3 200 шагов', time: '', done: false, day: 0 }
-    ],
-    careMorning: [
-      { id: 21, text: 'Умывание', note: '', done: false },
-      { id: 22, text: 'Крем для лица', note: '', done: false },
-      { id: 23, text: 'SPF 50', note: 'последний шаг, каждый день', done: false }
-    ],
-    careEvening: [
-      { id: 24, text: 'Умывание', note: '', done: false },
-      { id: 25, text: 'Ночной крем', note: '', done: false }
-    ]
-  },
-  cosmetics: [
-    { id: 1, name: 'Крем с SPF 50', status: 'Хватает' },
-    { id: 2, name: 'Увлажняющая сыворотка', status: 'Заканчивается' },
-    { id: 3, name: 'Пенка для умывания', status: 'Хватает' }
-  ],
-  events: [
-    { id: 1, date: '10 дек', title: 'Оплата мобильной связи' },
-    { id: 2, date: '15 дек', title: 'Сдача проекта по дизайну' }
-  ],
-  menu: [
-    { day: 'Пн', b: 'Йогурт с гранолой', l: 'Греческий салат', d: 'Креветки с рисовой лапшой', s: 'Хумус с морковью' },
-    { day: 'Вт', b: 'Смузи-боул с ягодами', l: 'Салат с тунцом', d: 'Лосось с овощами', s: 'Хлебцы с авокадо' },
-    { day: 'Ср', b: 'Овсянка с бананом', l: 'Суп-пюре из тыквы', d: 'Куриное филе на гриле', s: 'Яблоко и орехи' }
-  ],
-  shopping: [
-    { id: 1, cat: 'Закупка на неделю', name: 'Тофу', qty: '2 уп.', done: true },
-    { id: 2, cat: 'Закупка на неделю', name: 'Огурцы', qty: '1 кг', done: true },
-    { id: 3, cat: 'Закупка на неделю', name: 'Гречка', qty: '1 пачка', done: false },
-    { id: 4, cat: 'Закупка на неделю', name: 'Кокосовое молоко', qty: '2 банки', done: false },
-    { id: 5, cat: 'Аптека', name: 'Витамин D3', qty: '1 уп.', done: false },
-    { id: 6, cat: 'Косметика', name: 'Патчи для глаз', qty: '1 уп.', done: false }
-  ],
-  notes: [
-    { id: 1, title: 'Идеи для контента', body: '1. Разбор утренней рутины\n2. Как вести бюджет без таблиц\n3. Подборка книг на зиму' },
-    { id: 2, title: 'Чек-лист в поездку', body: 'Паспорт, зарядка, наушники, уходовая косметичка, аптечка' }
-  ],
-  incomes: [
-    { id: 1, title: 'Зарплата', date: '1 дек', amount: 180000 },
-    { id: 2, title: 'Блог', date: '5 дек', amount: 30000 },
-    { id: 3, title: 'Проект', date: '7 дек', amount: 45000 }
-  ],
-  expenses: [
-    { id: 1, title: 'Продукты в супермаркете', cat: 'Продукты', amount: 10700 },
-    { id: 2, title: 'Зимний свитер', cat: 'Одежда', amount: 7200 },
-    { id: 3, title: 'Уходовая косметика', cat: 'Здоровье и красота', amount: 2500 },
-    { id: 4, title: 'Кофе и ужин в кафе', cat: 'Развлечения и кафе', amount: 2300 },
-    { id: 5, title: 'Такси и транспорт', cat: 'Транспорт', amount: 1800 }
-  ],
-  bills: [
-    { id: 1, title: 'Аренда', due: 'до 5 декабря', cat: 'Жильё', amount: 85000, paid: true },
-    { id: 2, title: 'Интернет', due: 'до 8 декабря', cat: 'Счета и подписки', amount: 1500, paid: true },
-    { id: 3, title: 'Мобильная связь', due: 'до 10 декабря', cat: 'Счета и подписки', amount: 900, paid: false },
-    { id: 4, title: 'Подписка на нейросеть', due: 'до 12 декабря', cat: 'Счета и подписки', amount: 2000, paid: false },
-    { id: 5, title: 'Спортзал', due: 'до 15 декабря', cat: 'Здоровье и красота', amount: 6000, paid: false }
-  ]
-});
+function getTodayIndex() {
+  const d = new Date().getDay();
+  return d === 0 ? 6 : d - 1;
+}
 
-let state = JSON.parse(localStorage.getItem('simple_life_v1')) || defaultState();
+function getWeekDates() {
+  const today = new Date();
+  const curr = getTodayIndex();
+  return DAYS.map((name, i) => {
+    const dt = new Date(today);
+    dt.setDate(today.getDate() - curr + i);
+    return {
+      index: i,
+      name,
+      num: dt.getDate(),
+      iso: dt.toISOString().slice(0, 10),
+      isToday: i === curr,
+      fullObj: dt
+    };
+  });
+}
+
+const defaultState = () => {
+  const todayIdx = getTodayIndex();
+  return {
+    theme: 'light',
+    activeTab: 'today',
+    selectedDay: todayIdx,
+    hasExamples: true,
+    googleClientId: '',
+    googleConnected: false,
+    googleEvents: [],
+    googleTasks: [],
+    focus: 'Главное дело на сегодня',
+    tasks: {
+      work: [
+        { id: 1, text: 'Разобрать входящие задачи', time: '10:00', done: true, day: todayIdx },
+        { id: 2, text: 'Подготовить план на неделю', time: '14:00', done: false, day: todayIdx }
+      ],
+      sport: [
+        { id: 11, text: 'Разминка или йога 20 мин', time: '', done: false, day: todayIdx },
+        { id: 12, text: '8 000 шагов', time: '', done: false, day: todayIdx }
+      ],
+      careMorning: [
+        { id: 21, text: 'Умывание', note: '', done: false },
+        { id: 22, text: 'Крем для лица', note: '', done: false },
+        { id: 23, text: 'SPF 50', note: 'каждый день', done: false }
+      ],
+      careEvening: [
+        { id: 24, text: 'Умывание', note: '', done: false },
+        { id: 25, text: 'Ночной крем', note: '', done: false }
+      ]
+    },
+    cosmetics: [
+      { id: 1, name: 'Крем с SPF 50', status: 'Хватает' },
+      { id: 2, name: 'Увлажняющая сыворотка', status: 'Заканчивается' }
+    ],
+    events: [],
+    menu: [
+      { day: 'Пн', b: 'Йогурт с гранолой', l: 'Греческий салат', d: 'Курица с рисом', s: 'Фрукты' },
+      { day: 'Вт', b: 'Омлет с томатами', l: 'Суп с овощами', d: 'Рыба с гречкой', s: 'Орехи' },
+      { day: 'Ср', b: 'Овсянка с ягодами', l: 'Салат с тунцом', d: 'Паста с индейкой', s: 'Сырок / йогурт' }
+    ],
+    shopping: [
+      { id: 1, cat: 'Закупка на неделю', name: 'Огурцы и зелень', qty: '1 уп.', done: false },
+      { id: 2, cat: 'Аптека', name: 'Витамин D3', qty: '1 уп.', done: false },
+      { id: 3, cat: 'Косметика', name: 'Крем для рук', qty: '1 шт', done: false }
+    ],
+    notes: [
+      { id: 1, title: 'Быстрая заметка', body: 'Нажмите «Вставить из буфера», чтобы перенести сюда любой скопированный текст из заметок телефона.' }
+    ],
+    incomes: [
+      { id: 1, title: 'Основной доход', date: 'Этот месяц', amount: 100000 }
+    ],
+    expenses: [
+      { id: 1, title: 'Продукты', cat: 'Продукты', amount: 8500 }
+    ],
+    bills: [
+      { id: 1, title: 'Мобильная связь и интернет', due: 'ежемесячно', cat: 'Счета и подписки', amount: 1200, paid: false }
+    ]
+  };
+};
+
+let state = JSON.parse(localStorage.getItem('simple_life_v2')) || defaultState();
+let googleToken = null;
+
+// Обработка текста, отправленного через меню "Поделиться" на телефоне
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get('text') || urlParams.get('title')) {
+  state.notes.unshift({
+    id: Date.now(),
+    title: urlParams.get('title') || 'Из заметок телефона',
+    body: urlParams.get('text') || ''
+  });
+  state.activeTab = 'notes';
+  window.history.replaceState({}, document.title, window.location.pathname);
+}
 
 function save() {
-  localStorage.setItem('simple_life_v1', JSON.stringify(state));
+  localStorage.setItem('simple_life_v2', JSON.stringify(state));
 }
 
 function applyTheme() {
   document.documentElement.setAttribute('data-theme', state.theme);
   document.getElementById('meta-theme').content = state.theme === 'dark' ? '#111111' : '#F5F2EC';
   document.getElementById('btn-clear-ex').style.display = state.hasExamples ? 'inline-block' : 'none';
+  const gBtn = document.getElementById('btn-google');
+  gBtn.textContent = googleToken ? 'Google ✓' : 'Google';
+  gBtn.className = googleToken ? 'pill-btn connected' : 'pill-btn';
 }
 
-function toggleTheme() {
-  state.theme = state.theme === 'light' ? 'dark' : 'light';
-  save(); applyTheme();
-}
+function toggleTheme() { state.theme = state.theme === 'light' ? 'dark' : 'light'; save(); applyTheme(); }
 
 function clearExamples() {
   if (!confirm('Очистить все демо-примеры и начать с чистого листа?')) return;
-  state = {
-    theme: state.theme, activeTab: state.activeTab, selectedDay: 0, hasExamples: false,
-    focus: '', tasks: { work: [], sport: [], careMorning: [], careEvening: [] },
-    cosmetics: [], events: [], menu: state.menu.map(m => ({ day: m.day, b: '—', l: '—', d: '—', s: '—' })),
-    shopping: [], notes: [], incomes: [], expenses: [], bills: []
-  };
+  const keepClientId = state.googleClientId;
+  const keepTheme = state.theme;
+  state = defaultState();
+  state.theme = keepTheme;
+  state.googleClientId = keepClientId;
+  state.hasExamples = false;
+  state.focus = '';
+  state.tasks = { work: [], sport: [], careMorning: [], careEvening: [] };
+  state.cosmetics = []; state.shopping = []; state.notes = [];
+  state.incomes = []; state.expenses = []; state.bills = [];
   save(); applyTheme(); render();
 }
 
-function exportBackup() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `planner-backup-${new Date().toISOString().slice(0,10)}.json`;
-  a.click();
+// --- GOOGLE CALENDAR & TASKS SYNC ---
+function handleGoogleAuth() {
+  if (!state.googleClientId) {
+    const id = prompt('Вставьте ваш Google Client ID (инструкция есть во вкладке «Правила»):', '');
+    if (!id) return;
+    state.googleClientId = id.trim();
+    save();
+  }
+  if (!window.google || !google.accounts) {
+    alert('Библиотека Google ещё загружается, попробуйте нажать через 2 секунды.');
+    return;
+  }
+  const client = google.accounts.oauth2.initTokenClient({
+    client_id: state.googleClientId,
+    scope: 'https://googleapis.com https://googleapis.com',
+    callback: async (resp) => {
+      if (resp.access_token) {
+        googleToken = resp.access_token;
+        applyTheme();
+        await syncGoogleData();
+      }
+    }
+  });
+  client.requestAccessToken();
 }
 
-function importBackup(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = ev => {
-    try {
-      state = JSON.parse(ev.target.result);
-      save(); applyTheme(); render();
-      alert('Резервная копия успешно восстановлена!');
-    } catch { alert('Ошибка чтения файла.'); }
-  };
-  reader.readAsText(file);
+async function syncGoogleData() {
+  if (!googleToken) return;
+  try {
+    // 1. Загружаем события календаря на текущую неделю и месяц
+    const now = new Date();
+    const startOfWeek = getWeekDates()[0].fullObj.toISOString();
+    const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, now.getDate()).toISOString();
+    const calRes = await fetch(
+      `https://googleapis.com{startOfWeek}&timeMax=${nextMonth}&singleEvents=true&orderBy=startTime`,
+      { headers: { Authorization: `Bearer ${googleToken}` } }
+    );
+    const calData = await calRes.json();
+    if (calData.items) {
+      state.googleEvents = calData.items.map(ev => {
+        const startRaw = ev.start.dateTime || ev.start.date;
+        const dt = new Date(startRaw);
+        const timeStr = ev.start.dateTime ? dt.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : 'Весь день';
+        return {
+          id: ev.id,
+          title: ev.summary || '(Без названия)',
+          iso: startRaw.slice(0, 10),
+          dateLabel: dt.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }),
+          time: timeStr
+        };
+      });
+    }
+
+    // 2. Загружаем Google Tasks (Задачи / Быстрые списки)
+    const taskRes = await fetch(
+      `https://googleapis.com`,
+      { headers: { Authorization: `Bearer ${googleToken}` } }
+    );
+    const taskData = await taskRes.json();
+    if (taskData.items) {
+      state.googleTasks = taskData.items.map(t => ({
+        id: t.id,
+        title: t.title,
+        notes: t.notes || ''
+      }));
+    }
+    save(); render();
+  } catch (e) {
+    alert('Не удалось обновить данные Google. Проверьте Client ID.');
+  }
 }
 
-function renderTabs() {
-  const nav = document.getElementById('nav-tabs');
-  nav.innerHTML = TABS.map(t =>
-    `<button class="tab ${state.activeTab === t.id ? 'active' : ''}" onclick="setTab('${t.id}')">${t.label}</button>`
-  ).join('');
+async function addEventToGoogle(title, isoDate) {
+  if (!googleToken) return;
+  try {
+    await fetch('https://googleapis.com', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${googleToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        summary: title,
+        start: { date: isoDate },
+        end: { date: isoDate }
+      })
+    });
+    await syncGoogleData();
+  } catch {}
 }
 
-function setTab(id) {
-  state.activeTab = id;
-  save(); render();
-}
-
-function getDateInfo() {
-  const now = new Date();
+function getSelectedDateInfo() {
+  const week = getWeekDates();
+  const sel = week[state.selectedDay] || week[getTodayIndex()];
   const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
   const weekdays = ['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
-  return { badge: `${now.getDate()} ${months[now.getMonth()]}`, weekday: weekdays[now.getDay()] };
+  return {
+    badge: `${sel.fullObj.getDate()} ${months[sel.fullObj.getMonth()]}`,
+    weekday: weekdays[sel.fullObj.getDay()],
+    iso: sel.iso,
+    isToday: sel.isToday
+  };
 }
 
 function calcProgress(list) {
@@ -369,14 +423,12 @@ function toggleTask(group, id) {
   save(); render();
 }
 
-function addTask(group, inputId, timeId = null) {
+function addTask(group, inputId) {
   const inp = document.getElementById(inputId);
   const text = inp.value.trim();
   if (!text) return;
-  const time = timeId ? document.getElementById(timeId).value.trim() : '';
-  state.tasks[group].push({ id: Date.now(), text, time, note: time, done: false, day: state.selectedDay });
+  state.tasks[group].push({ id: Date.now(), text, time: '', note: '', done: false, day: state.selectedDay });
   inp.value = '';
-  if (timeId) document.getElementById(timeId).value = '';
   save(); render();
 }
 
@@ -392,16 +444,13 @@ function deleteTask(group, id) {
 }
 
 function renderWeekStrip() {
-  const today = new Date();
-  const currDay = today.getDay() === 0 ? 6 : today.getDay() - 1;
-  return `<div class="week-strip">${DAYS.map((d, i) => {
-    const dt = new Date(today);
-    dt.setDate(today.getDate() - currDay + i);
-    return `<div class="day-pill ${state.selectedDay === i ? 'active' : ''}" onclick="state.selectedDay=${i};save();render()">
-      <span class="day-name">${d}</span>
-      <span class="day-num">${dt.getDate()}</span>
-    </div>`;
-  }).join('')}</div>`;
+  const week = getWeekDates();
+  return `<div class="week-strip">${week.map(d => `
+    <div class="day-pill ${state.selectedDay === d.index ? 'active' : ''} ${d.isToday ? 'is-today' : ''}"
+         onclick="state.selectedDay=${d.index};save();render()">
+      <span class="day-name">${d.name}</span>
+      <span class="day-num">${d.num}</span>
+    </div>`).join('')}</div>`;
 }
 
 function renderTaskCard(title, group, tasks, isGreen = false, allowPostpone = false) {
@@ -422,7 +471,7 @@ function renderTaskCard(title, group, tasks, isGreen = false, allowPostpone = fa
             ${t.time || t.note ? `<span class="task-meta">${t.time || t.note}</span>` : ''}
           </div>
         </div>
-        ${allowPostpone ? `<button class="icon-btn" title="Перенести на завтра" onclick="postponeTask(${t.id})">→</button>` : ''}
+        ${allowPostpone ? `<button class="icon-btn" title="На завтра" onclick="postponeTask(${t.id})">→</button>` : ''}
         <button class="icon-btn" onclick="deleteTask('${group}', ${t.id})">✕</button>
       </div>`).join('')}
     </div>
@@ -434,19 +483,20 @@ function renderTaskCard(title, group, tasks, isGreen = false, allowPostpone = fa
 }
 
 function renderToday() {
-  const d = getDateInfo();
+  const d = getSelectedDateInfo();
   const workDay = state.tasks.work.filter(t => t.day === state.selectedDay);
   const sportDay = state.tasks.sport.filter(t => t.day === state.selectedDay);
   const careAll = [...state.tasks.careMorning, ...state.tasks.careEvening];
   const all = [...workDay, ...sportDay, ...careAll];
   const totalP = calcProgress(all);
   const wP = calcProgress(workDay), sP = calcProgress(sportDay), cP = calcProgress(careAll);
+  const dayGoogleEvents = state.googleEvents.filter(e => e.iso === d.iso);
 
   return `
     <div class="card">
       <div class="hero-row">
         <div style="flex:1; min-width: 220px;">
-          <span class="date-badge">${d.badge}</span>
+          <span class="date-badge">${d.badge}${d.isToday ? ' · Сегодня' : ''}</span>
           <div class="hero-title">${d.weekday}</div>
           <div class="focus-label">Фокус дня</div>
           <input class="focus-input" value="${state.focus}" placeholder="Главное дело дня..." oninput="state.focus=this.value;save()">
@@ -457,11 +507,16 @@ function renderToday() {
             <div class="mini-stat-row"><span>Работа</span><b>${wP.done}/${wP.total}</b></div>
             <div class="mini-stat-row"><span>Спорт</span><b>${sP.done}/${sP.total}</b></div>
             <div class="mini-stat-row"><span>Забота</span><b>${cP.done}/${cP.total}</b></div>
+            <div class="mini-stat-row"><span>Календарь</span><b>${dayGoogleEvents.length}</b></div>
           </div>
         </div>
       </div>
     </div>
     ${renderWeekStrip()}
+    ${dayGoogleEvents.length ? `<div class="card">
+      <div class="sec-head"><span class="sec-title">Расписание из Google Календаря</span></div>
+      ${dayGoogleEvents.map(e => `<div class="task-item"><span>${e.title}</span><span class="task-meta">${e.time}</span></div>`).join('')}
+    </div>` : ''}
     <div class="grid-3">
       ${renderTaskCard('Работа', 'work', workDay, false, true)}
       ${renderTaskCard('Спорт', 'sport', sportDay, true, false)}
@@ -472,7 +527,7 @@ function renderToday() {
 
 function renderWork() {
   const workDay = state.tasks.work.filter(t => t.day === state.selectedDay);
-  return `${renderWeekStrip()}${renderTaskCard('Задачи на день (стрелка → переносит на завтра)', 'work', workDay, false, true)}`;
+  return `${renderWeekStrip()}${renderTaskCard('Задачи на день (→ перенос на завтра)', 'work', workDay, false, true)}`;
 }
 
 function renderSport() {
@@ -480,13 +535,99 @@ function renderSport() {
   return `${renderWeekStrip()}${renderTaskCard('Тренировки и активность', 'sport', sportDay, true, false)}`;
 }
 
-function renderCare() {
+function renderCalendar() {
   return `
     <div class="card">
-      <div class="sec-head"><span class="sec-title">Подбор ухода под себя</span></div>
-      <div class="sec-sub">Быстрый шаблон базовых ритуалов на утро и вечер</div>
-      <button class="btn-primary" onclick="generateCareRoutine()">✨ Собрать базовый уход</button>
+      <div class="sec-head">
+        <span class="sec-title">Google Календарь</span>
+        <button class="pill-btn" onclick="googleToken ? syncGoogleData() : handleGoogleAuth()">
+          ${googleToken ? '↻ Обновить' : 'Подключить Google'}
+        </button>
+      </div>
+      ${state.googleEvents.length
+        ? state.googleEvents.map(e => `<div class="task-item">
+            <div><b>${e.dateLabel}</b> · ${e.title}</div>
+            <span class="task-meta">${e.time}</span>
+          </div>`).join('')
+        : `<div class="sec-sub">Подключите Google-аккаунт вверху, чтобы здесь автоматически появлялись ваши встречи и события.</div>`
+      }
+      <div class="add-row" style="flex-wrap:wrap">
+        <input class="input-box" type="date" id="ev-date" value="${new Date().toISOString().slice(0,10)}" style="max-width:150px">
+        <input class="input-box" id="ev-title" placeholder="Новое событие (добавится в Google)...">
+        <button class="btn-primary" onclick="addEvent()">Добавить</button>
+      </div>
+      ${state.events.map(e => `<div class="task-item">
+        <div><b>${e.date}</b> — ${e.title}</div>
+        <button class="icon-btn" onclick="state.events=state.events.filter(x=>x.id!==${e.id});save();render()">✕</button>
+      </div>`).join('')}
     </div>
+  `;
+}
+
+async function addEvent() {
+  const title = document.getElementById('ev-title').value.trim();
+  const dateVal = document.getElementById('ev-date').value;
+  if (!title) return;
+  if (googleToken && dateVal) {
+    await addEventToGoogle(title, dateVal);
+  } else {
+    state.events.push({ id: Date.now(), date: dateVal || 'Скоро', title });
+    save(); render();
+  }
+}
+
+function renderNotes() {
+  return `
+    <div class="card">
+      <div class="sec-head">
+        <span class="sec-title">Заметки и быстрый перенос с телефона</span>
+        <button class="pill-btn" onclick="pasteFromClipboard()">📋 Вставить из буфера</button>
+      </div>
+      <input class="input-box" id="note-t" placeholder="Заголовок" style="width:100%;margin-bottom:8px">
+      <textarea class="input-box" id="note-b" rows="3" placeholder="Текст или чек-лист..." style="width:100%;margin-bottom:8px"></textarea>
+      <button class="btn-dark" onclick="addNote()">Сохранить заметку</button>
+    </div>
+
+    ${state.googleTasks.length ? `<div class="card">
+      <div class="sec-head"><span class="sec-title">Списки из Google Tasks</span></div>
+      ${state.googleTasks.map(t => `<div class="task-item">
+        <div><b>${t.title}</b>${t.notes ? `<span class="task-meta">${t.notes}</span>` : ''}</div>
+      </div>`).join('')}
+    </div>` : ''}
+
+    <div class="grid-2">
+      ${state.notes.map(n => `<div class="card">
+        <div class="sec-head">
+          <b>${n.title}</b>
+          <button class="icon-btn" onclick="state.notes=state.notes.filter(x=>x.id!==${n.id});save();render()">✕</button>
+        </div>
+        <div style="font-size:13px;white-space:pre-line;color:var(--text-muted)">${n.body}</div>
+      </div>`).join('')}
+    </div>
+  `;
+}
+
+async function pasteFromClipboard() {
+  try {
+    const text = await navigator.clipboard.readText();
+    if (!text) return alert('Буфер обмена пуст.');
+    state.notes.unshift({ id: Date.now(), title: 'Из буфера обмена', body: text });
+    save(); render();
+  } catch {
+    alert('Нажмите в поле текста ниже и выберите «Вставить» вручную (браузер ограничил авточтение буфера).');
+  }
+}
+
+function addNote() {
+  const title = document.getElementById('note-t').value.trim();
+  const body = document.getElementById('note-b').value.trim();
+  if (!title && !body) return;
+  state.notes.unshift({ id: Date.now(), title: title || 'Заметка', body });
+  save(); render();
+}
+
+function renderCare() {
+  return `
     <div class="grid-2">
       ${renderTaskCard('Утро', 'careMorning', state.tasks.careMorning, false, false)}
       ${renderTaskCard('Вечер', 'careEvening', state.tasks.careEvening, false, false)}
@@ -508,27 +649,11 @@ function renderCare() {
   `;
 }
 
-function generateCareRoutine() {
-  const type = prompt('Укажите тип кожи (сухая, жирная, комбинированная, нормальная):', 'комбинированная');
-  if (!type) return;
-  state.tasks.careMorning = [
-    { id: Date.now()+1, text: 'Мягкое умывание', note: `для типа: ${type}`, done: false },
-    { id: Date.now()+2, text: 'Увлажняющий тоник / сыворотка', note: '', done: false },
-    { id: Date.now()+3, text: 'Крем с SPF 50', note: 'последний шаг, каждый день', done: false }
-  ];
-  state.tasks.careEvening = [
-    { id: Date.now()+4, text: 'Демакияж и умывание', note: '', done: false },
-    { id: Date.now()+5, text: 'Восстанавливающий ночной крем', note: '', done: false }
-  ];
-  save(); render();
-}
-
 function toggleCosm(id) {
   const c = state.cosmetics.find(x => x.id === id);
   if (c) c.status = c.status === 'Хватает' ? 'Заканчивается' : 'Хватает';
   save(); render();
 }
-
 function addCosm() {
   const inp = document.getElementById('cosm-inp');
   if (!inp.value.trim()) return;
@@ -540,10 +665,7 @@ function renderFood() {
   const cats = ['Закупка на неделю', 'Аптека', 'Косметика'];
   return `
     <div class="card">
-      <div class="sec-head">
-        <span class="sec-title">Меню на неделю</span>
-        <button class="pill-btn" onclick="autoMenu()">✨ Подобрать меню</button>
-      </div>
+      <div class="sec-head"><span class="sec-title">Меню на неделю</span></div>
       <div class="grid-3">
         ${state.menu.map((m, idx) => `<div class="fin-box">
           <b>${m.day}</b>
@@ -575,9 +697,7 @@ function renderFood() {
         </div>`;
       }).join('')}
       <div class="add-row" style="flex-wrap:wrap">
-        <select class="input-box" id="shop-cat" style="max-width:160px">
-          ${cats.map(c => `<option value="${c}">${c}</option>`).join('')}
-        </select>
+        <select class="input-box" id="shop-cat" style="max-width:160px">${cats.map(c => `<option value="${c}">${c}</option>`).join('')}</select>
         <input class="input-box" id="shop-name" placeholder="Добавить продукт...">
         <input class="input-box" id="shop-qty" placeholder="Кол-во" style="max-width:90px">
         <button class="btn-dark" onclick="addShop()">Добавить</button>
@@ -586,89 +706,18 @@ function renderFood() {
   `;
 }
 
-function toggleShop(id) {
-  const s = state.shopping.find(x => x.id === id);
-  if (s) s.done = !s.done;
-  save(); render();
-}
-
+function toggleShop(id) { const s = state.shopping.find(x => x.id === id); if (s) s.done = !s.done; save(); render(); }
 function addShop() {
   const name = document.getElementById('shop-name').value.trim();
   if (!name) return;
-  state.shopping.push({
-    id: Date.now(),
-    cat: document.getElementById('shop-cat').value,
-    name,
-    qty: document.getElementById('shop-qty').value.trim() || '1 шт',
-    done: false
-  });
+  state.shopping.push({ id: Date.now(), cat: document.getElementById('shop-cat').value, name, qty: document.getElementById('shop-qty').value.trim() || '1 шт', done: false });
   save(); render();
 }
-
 function editMenu(idx) {
   const m = state.menu[idx];
   const b = prompt('Завтрак:', m.b); if (b !== null) m.b = b;
   const l = prompt('Обед:', m.l); if (l !== null) m.l = l;
   const d = prompt('Ужин:', m.d); if (d !== null) m.d = d;
-  save(); render();
-}
-
-function autoMenu() {
-  state.menu = [
-    { day: 'Пн', b: 'Омлет с томатами и сыром', l: 'Куриный суп с лапшой', d: 'Гречка с индейкой', s: 'Греческий йогурт' },
-    { day: 'Вт', b: 'Сырники со сметаной', l: 'Боул с киноа и авокадо', d: 'Запечённая рыба с брокколи', s: 'Банан и орехи' },
-    { day: 'Ср', b: 'Тосты с авокадо и яйцом', l: 'Паста с курицей в сливочном соусе', d: 'Овощное рагу', s: 'Ягоды' }
-  ];
-  save(); render();
-}
-
-function renderCalendar() {
-  return `<div class="card">
-    <div class="sec-head"><span class="sec-title">События месяца</span></div>
-    ${state.events.map(e => `<div class="task-item">
-      <div><b>${e.date}</b> — ${e.title}</div>
-      <button class="icon-btn" onclick="state.events=state.events.filter(x=>x.id!==${e.id});save();render()">✕</button>
-    </div>`).join('')}
-    <div class="add-row">
-      <input class="input-box" id="ev-date" placeholder="Дата (напр. 20 дек)" style="max-width:130px">
-      <input class="input-box" id="ev-title" placeholder="Событие...">
-      <button class="btn-dark" onclick="addEvent()">+</button>
-    </div>
-  </div>`;
-}
-
-function addEvent() {
-  const title = document.getElementById('ev-title').value.trim();
-  if (!title) return;
-  state.events.push({ id: Date.now(), date: document.getElementById('ev-date').value.trim() || 'Скоро', title });
-  save(); render();
-}
-
-function renderNotes() {
-  return `
-    <div class="card">
-      <div class="sec-head"><span class="sec-title">Новая заметка</span></div>
-      <input class="input-box" id="note-t" placeholder="Заголовок" style="width:100%;margin-bottom:8px">
-      <textarea class="input-box" id="note-b" rows="3" placeholder="Текст или чек-лист..." style="width:100%;margin-bottom:8px"></textarea>
-      <button class="btn-dark" onclick="addNote()">Сохранить заметку</button>
-    </div>
-    <div class="grid-2">
-      ${state.notes.map(n => `<div class="card">
-        <div class="sec-head">
-          <b>${n.title}</b>
-          <button class="icon-btn" onclick="state.notes=state.notes.filter(x=>x.id!==${n.id});save();render()">✕</button>
-        </div>
-        <div style="font-size:13px;white-space:pre-line;color:var(--text-muted)">${n.body}</div>
-      </div>`).join('')}
-    </div>
-  `;
-}
-
-function addNote() {
-  const title = document.getElementById('note-t').value.trim();
-  const body = document.getElementById('note-b').value.trim();
-  if (!title && !body) return;
-  state.notes.unshift({ id: Date.now(), title: title || 'Без названия', body });
   save(); render();
 }
 
@@ -679,13 +728,10 @@ function renderMoney() {
   const unpaidBills = state.bills.filter(b => !b.paid).reduce((s, x) => s + Number(x.amount), 0);
   const spentTotal = expSum + paidBills;
   const left = totalInc - spentTotal;
-
-  // Группировка по категориям
   const byCat = {};
   state.expenses.forEach(e => byCat[e.cat] = (byCat[e.cat] || 0) + Number(e.amount));
   state.bills.filter(b => b.paid).forEach(b => byCat[b.cat] = (byCat[b.cat] || 0) + Number(b.amount));
   const catEntries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
-
   const fmt = n => Number(n).toLocaleString('ru-RU') + ' ₽';
 
   return `
@@ -704,7 +750,6 @@ function renderMoney() {
         ${catEntries.map(([c, val]) => `<span><i class="dot" style="background:${CAT_COLORS[c] || '#888'}"></i>${c} ${fmt(val)}</span>`).join('')}
       </div>
     </div>
-
     <div class="grid-2">
       <div class="card">
         <div class="sec-head"><span class="sec-title">Доходы</span><b>${fmt(totalInc)}</b></div>
@@ -718,13 +763,10 @@ function renderMoney() {
           <button class="btn-dark" onclick="addInc()">+</button>
         </div>
       </div>
-
       <div class="card">
         <div class="sec-head"><span class="sec-title">Быстрая запись траты</span></div>
         <div class="add-row" style="flex-wrap:wrap">
-          <select class="input-box" id="exp-c">
-            ${Object.keys(CAT_COLORS).map(c => `<option value="${c}">${c}</option>`).join('')}
-          </select>
+          <select class="input-box" id="exp-c">${Object.keys(CAT_COLORS).map(c => `<option value="${c}">${c}</option>`).join('')}</select>
           <input class="input-box" id="exp-t" placeholder="На что потратили">
           <input class="input-box" id="exp-a" type="number" placeholder="Сумма ₽" style="max-width:110px">
           <button class="btn-primary" onclick="addExp()">Записать</button>
@@ -737,7 +779,6 @@ function renderMoney() {
         </div>
       </div>
     </div>
-
     <div class="card">
       <div class="sec-head">
         <span class="sec-title">Счета каждый месяц</span>
@@ -746,17 +787,14 @@ function renderMoney() {
       ${state.bills.map(b => `<div class="task-item ${b.paid ? 'done' : ''}">
         <div class="task-left" onclick="toggleBill(${b.id})">
           <div class="check">${b.paid ? '✓' : ''}</div>
-          <div>
-            <span class="task-text">${b.title}</span>
-            <span class="task-meta">${b.paid ? 'оплачено' : b.due} · ${b.cat}</span>
-          </div>
+          <div><span class="task-text">${b.title}</span><span class="task-meta">${b.paid ? 'оплачено' : b.due} · ${b.cat}</span></div>
         </div>
         <b>${fmt(b.amount)}</b>
         <button class="icon-btn" onclick="state.bills=state.bills.filter(x=>x.id!==${b.id});save();render()">✕</button>
       </div>`).join('')}
       <div class="add-row" style="flex-wrap:wrap">
         <input class="input-box" id="bill-t" placeholder="Название счёта">
-        <input class="input-box" id="bill-d" placeholder="Срок (до 15 числа)" style="max-width:140px">
+        <input class="input-box" id="bill-d" placeholder="Срок" style="max-width:120px">
         <input class="input-box" id="bill-a" type="number" placeholder="Сумма" style="max-width:100px">
         <button class="btn-dark" onclick="addBill()">+</button>
       </div>
@@ -764,41 +802,29 @@ function renderMoney() {
   `;
 }
 
-function toggleBill(id) {
-  const b = state.bills.find(x => x.id === id);
-  if (b) b.paid = !b.paid;
-  save(); render();
-}
+function toggleBill(id) { const b = state.bills.find(x => x.id === id); if (b) b.paid = !b.paid; save(); render(); }
 function addInc() {
-  const title = document.getElementById('inc-t').value.trim();
-  const amount = Number(document.getElementById('inc-a').value);
+  const title = document.getElementById('inc-t').value.trim(), amount = Number(document.getElementById('inc-a').value);
   if (!title || !amount) return;
-  state.incomes.push({ id: Date.now(), title, date: 'Сегодня', amount });
-  save(); render();
+  state.incomes.push({ id: Date.now(), title, date: 'Сегодня', amount }); save(); render();
 }
 function addExp() {
-  const title = document.getElementById('exp-t').value.trim();
-  const amount = Number(document.getElementById('exp-a').value);
+  const title = document.getElementById('exp-t').value.trim(), amount = Number(document.getElementById('exp-a').value);
   if (!title || !amount) return;
-  state.expenses.push({ id: Date.now(), title, cat: document.getElementById('exp-c').value, amount });
-  save(); render();
+  state.expenses.push({ id: Date.now(), title, cat: document.getElementById('exp-c').value, amount }); save(); render();
 }
 function addBill() {
-  const title = document.getElementById('bill-t').value.trim();
-  const amount = Number(document.getElementById('bill-a').value);
+  const title = document.getElementById('bill-t').value.trim(), amount = Number(document.getElementById('bill-a').value);
   if (!title || !amount) return;
-  state.bills.push({ id: Date.now(), title, due: document.getElementById('bill-d').value || 'ежемесячно', cat: 'Счета и подписки', amount, paid: false });
-  save(); render();
+  state.bills.push({ id: Date.now(), title, due: document.getElementById('bill-d').value || 'ежемесячно', cat: 'Счета и подписки', amount, paid: false }); save(); render();
 }
 
 function renderSummary() {
   const cells = Array.from({ length: 182 }, (_, i) => {
     if (i === 181) return '<div class="heat-cell today"></div>';
     const r = (i * 17) % 10;
-    const cls = r > 6 ? 'l2' : r > 2 ? 'l1' : '';
-    return `<div class="heat-cell ${cls}"></div>`;
+    return `<div class="heat-cell ${r > 6 ? 'l2' : r > 2 ? 'l1' : ''}"></div>`;
   }).join('');
-
   return `<div class="card">
     <div class="sec-head"><span class="date-badge" style="background:var(--accent);color:#fff">Ритм года</span><b>${new Date().getFullYear()}</b></div>
     <div class="heatmap">${cells}</div>
@@ -812,33 +838,32 @@ function renderSummary() {
 
 function renderRules() {
   return `<div class="card">
-    <div class="sec-title" style="margin-bottom:10px">Как пользоваться планером</div>
+    <div class="sec-title" style="margin-bottom:10px">Как подключить Google Календарь и Задачи</div>
     <div class="sec-sub" style="line-height:1.6">
-      <p><b>1. Фокус дня:</b> впишите одно главное дело, после которого день можно считать удавшимся.</p><br>
-      <p><b>2. Перенос задач:</b> во вкладке «Работа» нажмите стрелку <b>→</b>, чтобы перенести невыполненную задачу на завтра.</p><br>
-      <p><b>3. Данные на устройстве:</b> всё хранится локально в браузере без регистрации и работает офлайн. Нажмите кнопку <b>«Копия»</b> вверху, чтобы скачать файл резервной копии на случай смены телефона.</p>
+      <p>1. Откройте <b>google.com</b>, создайте проект и включите <b>Google Calendar API</b> и <b>Google Tasks API</b>.</p><br>
+      <p>2. В разделе <b>Credentials (Учётные данные)</b> создайте <b>OAuth client ID</b> (тип: Web application). В поле <i>Authorized JavaScript origins</i> укажите ваш адрес: <b>https://github.io</b>.</p><br>
+      <p>3. Скопируйте полученный <b>Client ID</b>, нажмите кнопку <b>«Google»</b> в правом верхнем углу этого планера и вставьте его.</p>
     </div>
-    <label class="pill-btn" style="display:inline-block;margin-top:10px">
-      Загрузить резервную копию
-      <input type="file" accept=".json" style="display:none" onchange="importBackup(event)">
-    </label>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="pill-btn" onclick="state.googleClientId='';save();alert('Client ID сброшен')">Сбросить Google Client ID</button>
+      <button class="pill-btn" onclick="exportBackup()">Скачать резервную копию</button>
+    </div>
   </div>`;
 }
 
 function render() {
-  renderTabs();
-  const view = document.getElementById('app-view');
+  document.getElementById('nav-tabs').innerHTML = TABS.map(t =>
+    `<button class="tab ${state.activeTab === t.id ? 'active' : ''}" onclick="state.activeTab='${t.id}';save();render()">${t.label}</button>`
+  ).join('');
   const map = {
     today: renderToday, work: renderWork, calendar: renderCalendar,
     food: renderFood, care: renderCare, sport: renderSport,
     notes: renderNotes, money: renderMoney, summary: renderSummary, rules: renderRules
   };
-  view.innerHTML = (map[state.activeTab] || renderToday)();
+  document.getElementById('app-view').innerHTML = (map[state.activeTab] || renderToday)();
 }
 
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
-}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 applyTheme();
 render();
 </script>
