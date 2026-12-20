@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#F5F2EC" id="meta-theme">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Simple Life">
+<link rel="manifest" href="manifest.json">
+<title>Simple Life — Планер</title>
+<style>
+  :root {
+    --bg: #F5F2EC;
+    --surface: #FFFFFF;
+    --surface-soft: #EDE9E0;
+    --text: #181818;
+    --text-muted: #78746D;
+    --accent: #E84C1E;
+    --accent-soft: rgba(232, 76, 30, 0.12);
+    --green: #A3C940;
+    --border: rgba(24, 24, 24, 0.08);
+    --radius: 22px;
+    --radius-sm: 14px;
+  }
+  [data-theme="dark"] {
+    --bg: #111111;
+    --surface: #1C1C1C;
+    --surface-soft: #262626;
+    --text: #F5F2EC;
+    --text-muted: #8E8B84;
+    --accent: #E84C1E;
+    --accent-soft: rgba(232, 76, 30, 0.2);
+    --green: #B8DF52;
+    --border: rgba(255, 255, 255, 0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.4;
+    padding-bottom: 40px;
+    transition: background 0.25s, color 0.25s;
+  }
+  .container { max-width: 960px; margin: 0 auto; padding: 14px 16px; }
+  
+  /* Header */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; }
+  .logo-dot { width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #FF8A5B); display: inline-block; }
+  .top-actions { display: flex; align-items: center; gap: 6px; }
+  .pill-btn {
+    background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 500; cursor: pointer;
+  }
+  .pill-btn:active { opacity: 0.7; }
+
+  /* Tabs */
+  .tabs {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    padding: 8px 15px; border-radius: 99px; font-size: 13px; font-weight: 600;
+    background: transparent; color: var(--text-muted); border: none; cursor: pointer; white-space: nowrap;
+  }
+  .tab.active { background: var(--text); color: var(--bg); }
+
+  /* Cards & Layout */
+  .card {
+    background: var(--surface); border-radius: var(--radius); padding: 18px;
+    margin-bottom: 14px; border: 1px solid var(--border);
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 768px) { .grid-3 { grid-template-columns: 1fr; } }
+
+  /* Hero Today */
+  .date-badge {
+    display: inline-block; background: var(--text); color: var(--bg);
+    font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 99px; margin-bottom: 8px;
+  }
+  .hero-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .hero-title { font-size: 32px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 8px; }
+  .focus-label { font-size: 12px; color: var(--text-muted); }
+  .focus-input {
+    width: 100%; border: none; background: transparent; color: var(--text);
+    font-size: 16px; font-weight: 600; padding: 4px 0; border-bottom: 1px dashed var(--border); outline: none;
+  }
+
+  /* Progress Ring */
+  .ring-wrap { display: flex; align-items: center; gap: 16px; }
+  .ring {
+    width: 82px; height: 82px; border-radius: 50%;
+    background: conic-gradient(var(--accent) calc(var(--p, 0) * 1%), var(--surface-soft) 0);
+    display: flex; align-items: center; justify-content: center; position: relative; flex-shrink: 0;
+  }
+  .ring::after {
+    content: ""; width: 64px; height: 64px; border-radius: 50%; background: var(--surface); position: absolute;
+  }
+  .ring-text { position: relative; z-index: 1; font-weight: 800; font-size: 18px; }
+  .mini-stats { font-size: 12px; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px; min-width: 120px; }
+  .mini-stat-row { display: flex; justify-content: space-between; }
+
+  /* Week Strip */
+  .week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 16px; }
+  .day-pill {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 8px 4px; text-align: center; cursor: pointer;
+  }
+  .day-pill.active { background: var(--text); color: var(--bg); }
+  .day-name { font-size: 11px; opacity: 0.7; display: block; }
+  .day-num { font-size: 14px; font-weight: 700; margin-top: 2px; display: block; }
+
+  /* Section Header & Bar */
+  .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .sec-title { font-size: 17px; font-weight: 700; }
+  .sec-pct { font-size: 16px; font-weight: 800; }
+  .progress-bar { height: 5px; background: var(--surface-soft); border-radius: 99px; overflow: hidden; margin-bottom: 8px; }
+  .progress-fill { height: 100%; background: var(--accent); transition: width 0.3s; }
+  .progress-fill.green { background: var(--green); }
+  .sec-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 12px; }
+
+  /* Task List */
+  .task-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 0; border-bottom: 1px solid var(--border);
+  }
+  .task-item:last-of-type { border-bottom: none; }
+  .task-left { display: flex; align-items: center; gap: 10px; flex: 1; cursor: pointer; }
+  .check {
+    width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--text-muted);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 11px; color: #fff;
+  }
+  .task-item.done .check { background: var(--accent); border-color: var(--accent); }
+  .task-item.done .task-text { text-decoration: line-through; opacity: 0.5; }
+  .task-text { font-size: 14px; }
+  .task-meta { font-size: 11px; color: var(--text-muted); display: block; }
+  .icon-btn { background: none; border: none; color: var(--text-muted); font-size: 13px; cursor: pointer; padding: 4px; }
+  .add-row { display: flex; gap: 8px; margin-top: 10px; }
+  .input-box {
+    flex: 1; background: var(--surface-soft); border: none; border-radius: 12px;
+    padding: 9px 12px; color: var(--text); font-size: 13px; outline: none;
+  }
+  .btn-primary {
+    background: var(--accent); color: #fff; border: none; border-radius: 12px;
+    padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .btn-dark {
+    background: var(--text); color: var(--bg); border: none; border-radius: 12px;
+    padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+
+  /* Finance Big Card */
+  .big-balance { font-size: 36px; font-weight: 800; letter-spacing: -1px; margin: 4px 0; }
+  .fin-box { background: var(--surface-soft); padding: 12px; border-radius: var(--radius-sm); }
+  .fin-box-label { font-size: 12px; color: var(--text-muted); }
+  .fin-box-val { font-size: 17px; font-weight: 700; margin-top: 2px; }
+  .stacked-bar { display: flex; height: 8px; border-radius: 99px; overflow: hidden; margin: 14px 0 10px; gap: 2px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--text-muted); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+
+  /* Year Heatmap */
+  .heatmap { display: grid; grid-template-columns: repeat(26, 1fr); gap: 4px; margin: 14px 0; }
+  .heat-cell { aspect-ratio: 1; border-radius: 50%; background: var(--surface-soft); }
+  .heat-cell.l1 { background: rgba(163, 201, 64, 0.45); }
+  .heat-cell.l2 { background: var(--green); }
+  .heat-cell.today { background: var(--accent); }
+
+  .hidden { display: none !important; }
+  select.input-box { appearance: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="brand"><span class="logo-dot"></span> Simple Life</div>
+    <div class="top-actions">
+      <button class="pill-btn" onclick="clearExamples()" id="btn-clear-ex">Убрать примеры</button>
+      <button class="pill-btn" onclick="toggleTheme()" id="btn-theme">Тема</button>
+      <button class="pill-btn" onclick="exportBackup()">Копия</button>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="tabs" id="nav-tabs"></div>
+
+  <!-- Main Content -->
+  <div id="app-view"></div>
+</div>
+
+<script>
+const TABS = [
+  { id: 'today', label: 'Сегодня' },
+  { id: 'work', label: 'Работа' },
+  { id: 'calendar', label: 'Календарь' },
+  { id: 'food', label: 'Продукты' },
+  { id: 'care', label: 'Забота' },
+  { id: 'sport', label: 'Спорт' },
+  { id: 'notes', label: 'Заметки' },
+  { id: 'money', label: 'Деньги' },
+  { id: 'summary', label: 'Итоги' },
+  { id: 'rules', label: 'Правила' }
+];
+
+const DAYS = ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС'];
+const CAT_COLORS = {
+  'Жильё': '#E84C1E', 'Продукты': '#A3C940', 'Одежда': '#C85A32',
+  'Здоровье и красота': '#5B8DEF', 'Развлечения и кафе': '#F2994A',
+  'Транспорт': '#9B51E0', 'Счета и подписки': '#56CCF2', 'Другое': '#8E8B84'
+};
+
+const defaultState = () => ({
+  theme: 'light',
+  activeTab: 'today',
+  selectedDay: 0,
+  hasExamples: true,
+  focus: 'Снять 3 рилса',
+  tasks: {
+    work: [
+      { id: 1, text: 'Смонтировать рилс', time: '', done: true, day: 0 },
+      { id: 2, text: 'Пост в Telegram', time: '', done: true, day: 0 },
+      { id: 3, text: 'Снять 3 рилса пачкой', time: '10:00', done: false, day: 0 },
+      { id: 4, text: 'Созвон по проекту', time: '12:30', done: false, day: 0 },
+      { id: 5, text: 'Ответить в Директ', time: '16:00', done: false, day: 0 }
+    ],
+    sport: [
+      { id: 11, text: 'Йога', time: '25 мин', done: true, day: 0 },
+      { id: 12, text: '3 200 шагов', time: '', done: false, day: 0 }
+    ],
+    careMorning: [
+      { id: 21, text: 'Умывание', note: '', done: false },
+      { id: 22, text: 'Крем для лица', note: '', done: false },
+      { id: 23, text: 'SPF 50', note: 'последний шаг, каждый день', done: false }
+    ],
+    careEvening: [
+      { id: 24, text: 'Умывание', note: '', done: false },
+      { id: 25, text: 'Ночной крем', note: '', done: false }
+    ]
+  },
+  cosmetics: [
+    { id: 1, name: 'Крем с SPF 50', status: 'Хватает' },
+    { id: 2, name: 'Увлажняющая сыворотка', status: 'Заканчивается' },
+    { id: 3, name: 'Пенка для умывания', status: 'Хватает' }
+  ],
+  events: [
+    { id: 1, date: '10 дек', title: 'Оплата мобильной связи' },
+    { id: 2, date: '15 дек', title: 'Сдача проекта по дизайну' }
+  ],
+  menu: [
+    { day: 'Пн', b: 'Йогурт с гранолой', l: 'Греческий салат', d: 'Креветки с рисовой лапшой', s: 'Хумус с морковью' },
+    { day: 'Вт', b: 'Смузи-боул с ягодами', l: 'Салат с тунцом', d: 'Лосось с овощами', s: 'Хлебцы с авокадо' },
+    { day: 'Ср', b: 'Овсянка с бананом', l: 'Суп-пюре из тыквы', d: 'Куриное филе на гриле', s: 'Яблоко и орехи' }
+  ],
+  shopping: [
+    { id: 1, cat: 'Закупка на неделю', name: 'Тофу', qty: '2 уп.', done: true },
+    { id: 2, cat: 'Закупка на неделю', name: 'Огурцы', qty: '1 кг', done: true },
+    { id: 3, cat: 'Закупка на неделю', name: 'Гречка', qty: '1 пачка', done: false },
+    { id: 4, cat: 'Закупка на неделю', name: 'Кокосовое молоко', qty: '2 банки', done: false },
+    { id: 5, cat: 'Аптека', name: 'Витамин D3', qty: '1 уп.', done: false },
+    { id: 6, cat: 'Косметика', name: 'Патчи для глаз', qty: '1 уп.', done: false }
+  ],
+  notes: [
+    { id: 1, title: 'Идеи для контента', body: '1. Разбор утренней рутины\n2. Как вести бюджет без таблиц\n3. Подборка книг на зиму' },
+    { id: 2, title: 'Чек-лист в поездку', body: 'Паспорт, зарядка, наушники, уходовая косметичка, аптечка' }
+  ],
+  incomes: [
+    { id: 1, title: 'Зарплата', date: '1 дек', amount: 180000 },
+    { id: 2, title: 'Блог', date: '5 дек', amount: 30000 },
+    { id: 3, title: 'Проект', date: '7 дек', amount: 45000 }
+  ],
+  expenses: [
+    { id: 1, title: 'Продукты в супермаркете', cat: 'Продукты', amount: 10700 },
+    { id: 2, title: 'Зимний свитер', cat: 'Одежда', amount: 7200 },
+    { id: 3, title: 'Уходовая косметика', cat: 'Здоровье и красота', amount: 2500 },
+    { id: 4, title: 'Кофе и ужин в кафе', cat: 'Развлечения и кафе', amount: 2300 },
+    { id: 5, title: 'Такси и транспорт', cat: 'Транспорт', amount: 1800 }
+  ],
+  bills: [
+    { id: 1, title: 'Аренда', due: 'до 5 декабря', cat: 'Жильё', amount: 85000, paid: true },
+    { id: 2, title: 'Интернет', due: 'до 8 декабря', cat: 'Счета и подписки', amount: 1500, paid: true },
+    { id: 3, title: 'Мобильная связь', due: 'до 10 декабря', cat: 'Счета и подписки', amount: 900, paid: false },
+    { id: 4, title: 'Подписка на нейросеть', due: 'до 12 декабря', cat: 'Счета и подписки', amount: 2000, paid: false },
+    { id: 5, title: 'Спортзал', due: 'до 15 декабря', cat: 'Здоровье и красота', amount: 6000, paid: false }
+  ]
+});
+
+let state = JSON.parse(localStorage.getItem('simple_life_v1')) || defaultState();
+
+function save() {
+  localStorage.setItem('simple_life_v1', JSON.stringify(state));
+}
+
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', state.theme);
+  document.getElementById('meta-theme').content = state.theme === 'dark' ? '#111111' : '#F5F2EC';
+  document.getElementById('btn-clear-ex').style.display = state.hasExamples ? 'inline-block' : 'none';
+}
+
+function toggleTheme() {
+  state.theme = state.theme === 'light' ? 'dark' : 'light';
+  save(); applyTheme();
+}
+
+function clearExamples() {
+  if (!confirm('Очистить все демо-примеры и начать с чистого листа?')) return;
+  state = {
+    theme: state.theme, activeTab: state.activeTab, selectedDay: 0, hasExamples: false,
+    focus: '', tasks: { work: [], sport: [], careMorning: [], careEvening: [] },
+    cosmetics: [], events: [], menu: state.menu.map(m => ({ day: m.day, b: '—', l: '—', d: '—', s: '—' })),
+    shopping: [], notes: [], incomes: [], expenses: [], bills: []
+  };
+  save(); applyTheme(); render();
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `planner-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+
+function importBackup(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      state = JSON.parse(ev.target.result);
+      save(); applyTheme(); render();
+      alert('Резервная копия успешно восстановлена!');
+    } catch { alert('Ошибка чтения файла.'); }
+  };
+  reader.readAsText(file);
+}
+
+function renderTabs() {
+  const nav = document.getElementById('nav-tabs');
+  nav.innerHTML = TABS.map(t =>
+    `<button class="tab ${state.activeTab === t.id ? 'active' : ''}" onclick="setTab('${t.id}')">${t.label}</button>`
+  ).join('');
+}
+
+function setTab(id) {
+  state.activeTab = id;
+  save(); render();
+}
+
+function getDateInfo() {
+  const now = new Date();
+  const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+  const weekdays = ['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+  return { badge: `${now.getDate()} ${months[now.getMonth()]}`, weekday: weekdays[now.getDay()] };
+}
+
+function calcProgress(list) {
+  if (!list.length) return { done: 0, total: 0, pct: 0 };
+  const done = list.filter(x => x.done).length;
+  return { done, total: list.length, pct: Math.round((done / list.length) * 100) };
+}
+
+function toggleTask(group, id) {
+  const item = state.tasks[group].find(x => x.id === id);
+  if (item) item.done = !item.done;
+  save(); render();
+}
+
+function addTask(group, inputId, timeId = null) {
+  const inp = document.getElementById(inputId);
+  const text = inp.value.trim();
+  if (!text) return;
+  const time = timeId ? document.getElementById(timeId).value.trim() : '';
+  state.tasks[group].push({ id: Date.now(), text, time, note: time, done: false, day: state.selectedDay });
+  inp.value = '';
+  if (timeId) document.getElementById(timeId).value = '';
+  save(); render();
+}
+
+function postponeTask(id) {
+  const item = state.tasks.work.find(x => x.id === id);
+  if (item) item.day = (item.day + 1) % 7;
+  save(); render();
+}
+
+function deleteTask(group, id) {
+  state.tasks[group] = state.tasks[group].filter(x => x.id !== id);
+  save(); render();
+}
+
+function renderWeekStrip() {
+  const today = new Date();
+  const currDay = today.getDay() === 0 ? 6 : today.getDay() - 1;
+  return `<div class="week-strip">${DAYS.map((d, i) => {
+    const dt = new Date(today);
+    dt.setDate(today.getDate() - currDay + i);
+    return `<div class="day-pill ${state.selectedDay === i ? 'active' : ''}" onclick="state.selectedDay=${i};save();render()">
+      <span class="day-name">${d}</span>
+      <span class="day-num">${dt.getDate()}</span>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function renderTaskCard(title, group, tasks, isGreen = false, allowPostpone = false) {
+  const p = calcProgress(tasks);
+  return `<div class="card">
+    <div class="sec-head">
+      <span class="sec-title">${title}</span>
+      <span class="sec-pct">${p.pct}%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill ${isGreen ? 'green' : ''}" style="width:${p.pct}%"></div></div>
+    <div class="sec-sub">${p.done} из ${p.total} сделано</div>
+    <div>
+      ${tasks.map(t => `<div class="task-item ${t.done ? 'done' : ''}">
+        <div class="task-left" onclick="toggleTask('${group}', ${t.id})">
+          <div class="check">${t.done ? '✓' : ''}</div>
+          <div>
+            <span class="task-text">${t.text}</span>
+            ${t.time || t.note ? `<span class="task-meta">${t.time || t.note}</span>` : ''}
+          </div>
+        </div>
+        ${allowPostpone ? `<button class="icon-btn" title="Перенести на завтра" onclick="postponeTask(${t.id})">→</button>` : ''}
+        <button class="icon-btn" onclick="deleteTask('${group}', ${t.id})">✕</button>
+      </div>`).join('')}
+    </div>
+    <div class="add-row">
+      <input class="input-box" id="inp-${group}" placeholder="+ Добавить..." onkeydown="if(event.key==='Enter')addTask('${group}','inp-${group}')">
+      <button class="btn-dark" onclick="addTask('${group}','inp-${group}')">+</button>
+    </div>
+  </div>`;
+}
+
+function renderToday() {
+  const d = getDateInfo();
+  const workDay = state.tasks.work.filter(t => t.day === state.selectedDay);
+  const sportDay = state.tasks.sport.filter(t => t.day === state.selectedDay);
+  const careAll = [...state.tasks.careMorning, ...state.tasks.careEvening];
+  const all = [...workDay, ...sportDay, ...careAll];
+  const totalP = calcProgress(all);
+  const wP = calcProgress(workDay), sP = calcProgress(sportDay), cP = calcProgress(careAll);
+
+  return `
+    <div class="card">
+      <div class="hero-row">
+        <div style="flex:1; min-width: 220px;">
+          <span class="date-badge">${d.badge}</span>
+          <div class="hero-title">${d.weekday}</div>
+          <div class="focus-label">Фокус дня</div>
+          <input class="focus-input" value="${state.focus}" placeholder="Главное дело дня..." oninput="state.focus=this.value;save()">
+        </div>
+        <div class="ring-wrap">
+          <div class="ring" style="--p:${totalP.pct}"><span class="ring-text">${totalP.pct}%</span></div>
+          <div class="mini-stats">
+            <div class="mini-stat-row"><span>Работа</span><b>${wP.done}/${wP.total}</b></div>
+            <div class="mini-stat-row"><span>Спорт</span><b>${sP.done}/${sP.total}</b></div>
+            <div class="mini-stat-row"><span>Забота</span><b>${cP.done}/${cP.total}</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    ${renderWeekStrip()}
+    <div class="grid-3">
+      ${renderTaskCard('Работа', 'work', workDay, false, true)}
+      ${renderTaskCard('Спорт', 'sport', sportDay, true, false)}
+      ${renderTaskCard('Забота', 'careMorning', state.tasks.careMorning, false, false)}
+    </div>
+  `;
+}
+
+function renderWork() {
+  const workDay = state.tasks.work.filter(t => t.day === state.selectedDay);
+  return `${renderWeekStrip()}${renderTaskCard('Задачи на день (стрелка → переносит на завтра)', 'work', workDay, false, true)}`;
+}
+
+function renderSport() {
+  const sportDay = state.tasks.sport.filter(t => t.day === state.selectedDay);
+  return `${renderWeekStrip()}${renderTaskCard('Тренировки и активность', 'sport', sportDay, true, false)}`;
+}
+
+function renderCare() {
+  return `
+    <div class="card">
+      <div class="sec-head"><span class="sec-title">Подбор ухода под себя</span></div>
+      <div class="sec-sub">Быстрый шаблон базовых ритуалов на утро и вечер</div>
+      <button class="btn-primary" onclick="generateCareRoutine()">✨ Собрать базовый уход</button>
+    </div>
+    <div class="grid-2">
+      ${renderTaskCard('Утро', 'careMorning', state.tasks.careMorning, false, false)}
+      ${renderTaskCard('Вечер', 'careEvening', state.tasks.careEvening, false, false)}
+    </div>
+    <div class="card">
+      <div class="sec-head"><span class="sec-title">Косметичка (${state.cosmetics.length})</span></div>
+      ${state.cosmetics.map(c => `<div class="task-item">
+        <span class="task-text">${c.name}</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="pill-btn" onclick="toggleCosm(${c.id})">${c.status}</button>
+          <button class="icon-btn" onclick="state.cosmetics=state.cosmetics.filter(x=>x.id!==${c.id});save();render()">✕</button>
+        </div>
+      </div>`).join('')}
+      <div class="add-row">
+        <input class="input-box" id="cosm-inp" placeholder="Добавить средство...">
+        <button class="btn-dark" onclick="addCosm()">Добавить</button>
+      </div>
+    </div>
+  `;
+}
+
+function generateCareRoutine() {
+  const type = prompt('Укажите тип кожи (сухая, жирная, комбинированная, нормальная):', 'комбинированная');
+  if (!type) return;
+  state.tasks.careMorning = [
+    { id: Date.now()+1, text: 'Мягкое умывание', note: `для типа: ${type}`, done: false },
+    { id: Date.now()+2, text: 'Увлажняющий тоник / сыворотка', note: '', done: false },
+    { id: Date.now()+3, text: 'Крем с SPF 50', note: 'последний шаг, каждый день', done: false }
+  ];
+  state.tasks.careEvening = [
+    { id: Date.now()+4, text: 'Демакияж и умывание', note: '', done: false },
+    { id: Date.now()+5, text: 'Восстанавливающий ночной крем', note: '', done: false }
+  ];
+  save(); render();
+}
+
+function toggleCosm(id) {
+  const c = state.cosmetics.find(x => x.id === id);
+  if (c) c.status = c.status === 'Хватает' ? 'Заканчивается' : 'Хватает';
+  save(); render();
+}
+
+function addCosm() {
+  const inp = document.getElementById('cosm-inp');
+  if (!inp.value.trim()) return;
+  state.cosmetics.push({ id: Date.now(), name: inp.value.trim(), status: 'Хватает' });
+  save(); render();
+}
+
+function renderFood() {
+  const cats = ['Закупка на неделю', 'Аптека', 'Косметика'];
+  return `
+    <div class="card">
+      <div class="sec-head">
+        <span class="sec-title">Меню на неделю</span>
+        <button class="pill-btn" onclick="autoMenu()">✨ Подобрать меню</button>
+      </div>
+      <div class="grid-3">
+        ${state.menu.map((m, idx) => `<div class="fin-box">
+          <b>${m.day}</b>
+          <div style="font-size:12px;margin-top:6px">
+            <div><span style="color:var(--text-muted)">Завтрак:</span> ${m.b}</div>
+            <div><span style="color:var(--text-muted)">Обед:</span> ${m.l}</div>
+            <div><span style="color:var(--text-muted)">Ужин:</span> ${m.d}</div>
+            <div><span style="color:var(--text-muted)">Перекус:</span> ${m.s}</div>
+          </div>
+          <button class="pill-btn" style="margin-top:8px" onclick="editMenu(${idx})">Изменить</button>
+        </div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="sec-head"><span class="sec-title">Списки покупок</span></div>
+      ${cats.map(cat => {
+        const items = state.shopping.filter(s => s.cat === cat);
+        const done = items.filter(s => s.done).length;
+        return `<div style="margin-bottom:14px">
+          <div class="sec-sub"><b>${cat}</b> · куплено ${done} из ${items.length}</div>
+          ${items.map(s => `<div class="task-item ${s.done ? 'done' : ''}">
+            <div class="task-left" onclick="toggleShop(${s.id})">
+              <div class="check">${s.done ? '✓' : ''}</div>
+              <span class="task-text">${s.name}</span>
+            </div>
+            <span class="task-meta">${s.qty}</span>
+            <button class="icon-btn" onclick="state.shopping=state.shopping.filter(x=>x.id!==${s.id});save();render()">✕</button>
+          </div>`).join('')}
+        </div>`;
+      }).join('')}
+      <div class="add-row" style="flex-wrap:wrap">
+        <select class="input-box" id="shop-cat" style="max-width:160px">
+          ${cats.map(c => `<option value="${c}">${c}</option>`).join('')}
+        </select>
+        <input class="input-box" id="shop-name" placeholder="Добавить продукт...">
+        <input class="input-box" id="shop-qty" placeholder="Кол-во" style="max-width:90px">
+        <button class="btn-dark" onclick="addShop()">Добавить</button>
+      </div>
+    </div>
+  `;
+}
+
+function toggleShop(id) {
+  const s = state.shopping.find(x => x.id === id);
+  if (s) s.done = !s.done;
+  save(); render();
+}
+
+function addShop() {
+  const name = document.getElementById('shop-name').value.trim();
+  if (!name) return;
+  state.shopping.push({
+    id: Date.now(),
+    cat: document.getElementById('shop-cat').value,
+    name,
+    qty: document.getElementById('shop-qty').value.trim() || '1 шт',
+    done: false
+  });
+  save(); render();
+}
+
+function editMenu(idx) {
+  const m = state.menu[idx];
+  const b = prompt('Завтрак:', m.b); if (b !== null) m.b = b;
+  const l = prompt('Обед:', m.l); if (l !== null) m.l = l;
+  const d = prompt('Ужин:', m.d); if (d !== null) m.d = d;
+  save(); render();
+}
+
+function autoMenu() {
+  state.menu = [
+    { day: 'Пн', b: 'Омлет с томатами и сыром', l: 'Куриный суп с лапшой', d: 'Гречка с индейкой', s: 'Греческий йогурт' },
+    { day: 'Вт', b: 'Сырники со сметаной', l: 'Боул с киноа и авокадо', d: 'Запечённая рыба с брокколи', s: 'Банан и орехи' },
+    { day: 'Ср', b: 'Тосты с авокадо и яйцом', l: 'Паста с курицей в сливочном соусе', d: 'Овощное рагу', s: 'Ягоды' }
+  ];
+  save(); render();
+}
+
+function renderCalendar() {
+  return `<div class="card">
+    <div class="sec-head"><span class="sec-title">События месяца</span></div>
+    ${state.events.map(e => `<div class="task-item">
+      <div><b>${e.date}</b> — ${e.title}</div>
+      <button class="icon-btn" onclick="state.events=state.events.filter(x=>x.id!==${e.id});save();render()">✕</button>
+    </div>`).join('')}
+    <div class="add-row">
+      <input class="input-box" id="ev-date" placeholder="Дата (напр. 20 дек)" style="max-width:130px">
+      <input class="input-box" id="ev-title" placeholder="Событие...">
+      <button class="btn-dark" onclick="addEvent()">+</button>
+    </div>
+  </div>`;
+}
+
+function addEvent() {
+  const title = document.getElementById('ev-title').value.trim();
+  if (!title) return;
+  state.events.push({ id: Date.now(), date: document.getElementById('ev-date').value.trim() || 'Скоро', title });
+  save(); render();
+}
+
+function renderNotes() {
+  return `
+    <div class="card">
+      <div class="sec-head"><span class="sec-title">Новая заметка</span></div>
+      <input class="input-box" id="note-t" placeholder="Заголовок" style="width:100%;margin-bottom:8px">
+      <textarea class="input-box" id="note-b" rows="3" placeholder="Текст или чек-лист..." style="width:100%;margin-bottom:8px"></textarea>
+      <button class="btn-dark" onclick="addNote()">Сохранить заметку</button>
+    </div>
+    <div class="grid-2">
+      ${state.notes.map(n => `<div class="card">
+        <div class="sec-head">
+          <b>${n.title}</b>
+          <button class="icon-btn" onclick="state.notes=state.notes.filter(x=>x.id!==${n.id});save();render()">✕</button>
+        </div>
+        <div style="font-size:13px;white-space:pre-line;color:var(--text-muted)">${n.body}</div>
+      </div>`).join('')}
+    </div>
+  `;
+}
+
+function addNote() {
+  const title = document.getElementById('note-t').value.trim();
+  const body = document.getElementById('note-b').value.trim();
+  if (!title && !body) return;
+  state.notes.unshift({ id: Date.now(), title: title || 'Без названия', body });
+  save(); render();
+}
+
+function renderMoney() {
+  const totalInc = state.incomes.reduce((s, x) => s + Number(x.amount), 0);
+  const expSum = state.expenses.reduce((s, x) => s + Number(x.amount), 0);
+  const paidBills = state.bills.filter(b => b.paid).reduce((s, x) => s + Number(x.amount), 0);
+  const unpaidBills = state.bills.filter(b => !b.paid).reduce((s, x) => s + Number(x.amount), 0);
+  const spentTotal = expSum + paidBills;
+  const left = totalInc - spentTotal;
+
+  // Группировка по категориям
+  const byCat = {};
+  state.expenses.forEach(e => byCat[e.cat] = (byCat[e.cat] || 0) + Number(e.amount));
+  state.bills.filter(b => b.paid).forEach(b => byCat[b.cat] = (byCat[b.cat] || 0) + Number(b.amount));
+  const catEntries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+
+  const fmt = n => Number(n).toLocaleString('ru-RU') + ' ₽';
+
+  return `
+    <div class="card">
+      <div class="sec-sub">Осталось в этом месяце</div>
+      <div class="big-balance">${fmt(left)}</div>
+      <div class="sec-sub">Доход ${fmt(totalInc)} — потрачено ${fmt(spentTotal)} · ещё к оплате ${fmt(unpaidBills)}</div>
+      <div class="grid-2" style="margin-top:12px">
+        <div class="fin-box"><div class="fin-box-label">Доходы</div><div class="fin-box-val">${fmt(totalInc)}</div></div>
+        <div class="fin-box"><div class="fin-box-label">Траты и счета</div><div class="fin-box-val">${fmt(spentTotal)}</div></div>
+      </div>
+      <div class="stacked-bar">
+        ${catEntries.map(([c, val]) => `<div style="width:${spentTotal ? (val/spentTotal)*100 : 0}%;background:${CAT_COLORS[c] || '#888'}"></div>`).join('')}
+      </div>
+      <div class="legend">
+        ${catEntries.map(([c, val]) => `<span><i class="dot" style="background:${CAT_COLORS[c] || '#888'}"></i>${c} ${fmt(val)}</span>`).join('')}
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="sec-head"><span class="sec-title">Доходы</span><b>${fmt(totalInc)}</b></div>
+        ${state.incomes.map(i => `<div class="task-item">
+          <div><b>${i.title}</b><span class="task-meta">${i.date}</span></div>
+          <div><b>+${fmt(i.amount)}</b> <button class="icon-btn" onclick="state.incomes=state.incomes.filter(x=>x.id!==${i.id});save();render()">✕</button></div>
+        </div>`).join('')}
+        <div class="add-row">
+          <input class="input-box" id="inc-t" placeholder="Источник">
+          <input class="input-box" id="inc-a" type="number" placeholder="Сумма" style="max-width:100px">
+          <button class="btn-dark" onclick="addInc()">+</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><span class="sec-title">Быстрая запись траты</span></div>
+        <div class="add-row" style="flex-wrap:wrap">
+          <select class="input-box" id="exp-c">
+            ${Object.keys(CAT_COLORS).map(c => `<option value="${c}">${c}</option>`).join('')}
+          </select>
+          <input class="input-box" id="exp-t" placeholder="На что потратили">
+          <input class="input-box" id="exp-a" type="number" placeholder="Сумма ₽" style="max-width:110px">
+          <button class="btn-primary" onclick="addExp()">Записать</button>
+        </div>
+        <div style="margin-top:12px">
+          ${state.expenses.slice().reverse().map(e => `<div class="task-item">
+            <div><i class="dot" style="background:${CAT_COLORS[e.cat]}"></i>${e.title}<span class="task-meta">${e.cat}</span></div>
+            <div><b>${fmt(e.amount)}</b> <button class="icon-btn" onclick="state.expenses=state.expenses.filter(x=>x.id!==${e.id});save();render()">✕</button></div>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-head">
+        <span class="sec-title">Счета каждый месяц</span>
+        <span class="sec-sub">${state.bills.filter(b=>b.paid).length}/${state.bills.length} оплачено</span>
+      </div>
+      ${state.bills.map(b => `<div class="task-item ${b.paid ? 'done' : ''}">
+        <div class="task-left" onclick="toggleBill(${b.id})">
+          <div class="check">${b.paid ? '✓' : ''}</div>
+          <div>
+            <span class="task-text">${b.title}</span>
+            <span class="task-meta">${b.paid ? 'оплачено' : b.due} · ${b.cat}</span>
+          </div>
+        </div>
+        <b>${fmt(b.amount)}</b>
+        <button class="icon-btn" onclick="state.bills=state.bills.filter(x=>x.id!==${b.id});save();render()">✕</button>
+      </div>`).join('')}
+      <div class="add-row" style="flex-wrap:wrap">
+        <input class="input-box" id="bill-t" placeholder="Название счёта">
+        <input class="input-box" id="bill-d" placeholder="Срок (до 15 числа)" style="max-width:140px">
+        <input class="input-box" id="bill-a" type="number" placeholder="Сумма" style="max-width:100px">
+        <button class="btn-dark" onclick="addBill()">+</button>
+      </div>
+    </div>
+  `;
+}
+
+function toggleBill(id) {
+  const b = state.bills.find(x => x.id === id);
+  if (b) b.paid = !b.paid;
+  save(); render();
+}
+function addInc() {
+  const title = document.getElementById('inc-t').value.trim();
+  const amount = Number(document.getElementById('inc-a').value);
+  if (!title || !amount) return;
+  state.incomes.push({ id: Date.now(), title, date: 'Сегодня', amount });
+  save(); render();
+}
+function addExp() {
+  const title = document.getElementById('exp-t').value.trim();
+  const amount = Number(document.getElementById('exp-a').value);
+  if (!title || !amount) return;
+  state.expenses.push({ id: Date.now(), title, cat: document.getElementById('exp-c').value, amount });
+  save(); render();
+}
+function addBill() {
+  const title = document.getElementById('bill-t').value.trim();
+  const amount = Number(document.getElementById('bill-a').value);
+  if (!title || !amount) return;
+  state.bills.push({ id: Date.now(), title, due: document.getElementById('bill-d').value || 'ежемесячно', cat: 'Счета и подписки', amount, paid: false });
+  save(); render();
+}
+
+function renderSummary() {
+  const cells = Array.from({ length: 182 }, (_, i) => {
+    if (i === 181) return '<div class="heat-cell today"></div>';
+    const r = (i * 17) % 10;
+    const cls = r > 6 ? 'l2' : r > 2 ? 'l1' : '';
+    return `<div class="heat-cell ${cls}"></div>`;
+  }).join('');
+
+  return `<div class="card">
+    <div class="sec-head"><span class="date-badge" style="background:var(--accent);color:#fff">Ритм года</span><b>${new Date().getFullYear()}</b></div>
+    <div class="heatmap">${cells}</div>
+    <div class="grid-3" style="margin-top:16px">
+      <div class="fin-box"><div class="big-balance" style="font-size:26px">87%</div><div class="fin-box-label">дней в ритме</div></div>
+      <div class="fin-box"><div class="big-balance" style="font-size:26px">296</div><div class="fin-box-label">дней с шагом</div></div>
+      <div class="fin-box"><div class="big-balance" style="font-size:26px;color:var(--accent)">21</div><div class="fin-box-label">день подряд</div></div>
+    </div>
+  </div>`;
+}
+
+function renderRules() {
+  return `<div class="card">
+    <div class="sec-title" style="margin-bottom:10px">Как пользоваться планером</div>
+    <div class="sec-sub" style="line-height:1.6">
+      <p><b>1. Фокус дня:</b> впишите одно главное дело, после которого день можно считать удавшимся.</p><br>
+      <p><b>2. Перенос задач:</b> во вкладке «Работа» нажмите стрелку <b>→</b>, чтобы перенести невыполненную задачу на завтра.</p><br>
+      <p><b>3. Данные на устройстве:</b> всё хранится локально в браузере без регистрации и работает офлайн. Нажмите кнопку <b>«Копия»</b> вверху, чтобы скачать файл резервной копии на случай смены телефона.</p>
+    </div>
+    <label class="pill-btn" style="display:inline-block;margin-top:10px">
+      Загрузить резервную копию
+      <input type="file" accept=".json" style="display:none" onchange="importBackup(event)">
+    </label>
+  </div>`;
+}
+
+function render() {
+  renderTabs();
+  const view = document.getElementById('app-view');
+  const map = {
+    today: renderToday, work: renderWork, calendar: renderCalendar,
+    food: renderFood, care: renderCare, sport: renderSport,
+    notes: renderNotes, money: renderMoney, summary: renderSummary, rules: renderRules
+  };
+  view.innerHTML = (map[state.activeTab] || renderToday)();
+}
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+applyTheme();
+render();
+</script>
+</body>
+</html>
